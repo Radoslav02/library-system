@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Gardinovci2002
+      MYSQL_DATABASE: rzkprojekat
+    ports:
+      - "3307:3306" 
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  config-server:
+    build: ./config-server
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config-repo:/config-repo
+    environment:
+      SPRING_PROFILES_ACTIVE: default
+    networks:
+      - app-network
+
+  naming-server:
+    build: ./naming-server
+    ports:
+      - "8761:8761"
+    depends_on:
+      - config-server
+    networks:
+      - app-network
+
+  gateway-service:
+    build: ./gateway-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - naming-server
+      - config-server
+    networks:
+      - app-network
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+      - naming-server
+      - config-server
+    networks:
+      - app-network
+
+  book-service:
+    build: ./book-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql
+      - naming-server
+      - config-server
+    networks:
+      - app-network
+
+  rental-service:
+    build: ./rental-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql
+      - naming-server
+      - config-server
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
