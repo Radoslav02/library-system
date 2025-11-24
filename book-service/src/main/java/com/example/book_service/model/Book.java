@@ -18,7 +18,7 @@ public class Book {
     private String title;
     private String author;
     private String isbn;
-
-    // ID korisnika koji je uneo knjigu
+    
     private Long userId;
+    private Boolean available = true;
 }

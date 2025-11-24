@@ -16,18 +16,22 @@ services:
       - app-network
 
   config-server:
-    build: ./config-server
+    image: radoslav02/library-config-server:1.0.0
     ports:
       - "8888:8888"
     volumes:
       - ./config-repo:/config-repo
     environment:
-      SPRING_PROFILES_ACTIVE: default
+      SPRING_PROFILES_ACTIVE: native
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/config-repo
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://naming-server:8761/eureka
+      EUREKA_INSTANCE_HOSTNAME: config-server
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
     networks:
       - app-network
 
   naming-server:
-    build: ./naming-server
+    image: radoslav02/library-naming-server:1.0.0
     ports:
       - "8761:8761"
     depends_on:
@@ -36,45 +40,75 @@ services:
       - app-network
 
   gateway-service:
-    build: ./gateway-service
+    image: radoslav02/library-gateway:1.0.0
     ports:
       - "8080:8080"
     depends_on:
       - naming-server
       - config-server
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://naming-server:8761/eureka
+      EUREKA_INSTANCE_HOSTNAME: gateway-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
     networks:
       - app-network
 
   user-service:
-    build: ./user-service
+    image: radoslav02/library-user:1.0.0
     ports:
       - "8081:8081"
     depends_on:
       - mysql
       - naming-server
       - config-server
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://naming-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/rzkprojekat
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Gardinovci2002
+      EUREKA_INSTANCE_HOSTNAME: user-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
     networks:
       - app-network
 
   book-service:
-    build: ./book-service
+    image: radoslav02/library-book:1.0.0
     ports:
       - "8082:8082"
     depends_on:
       - mysql
       - naming-server
       - config-server
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://naming-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/rzkprojekat
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Gardinovci2002
+      EUREKA_INSTANCE_HOSTNAME: book-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
     networks:
       - app-network
 
   rental-service:
-    build: ./rental-service
+    image: radoslav02/library-rental:1.0.0
     ports:
       - "8083:8083"
     depends_on:
       - mysql
       - naming-server
       - config-server
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://naming-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/rzkprojekat
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Gardinovci2002
+      APP_EMAIL_ENABLED: "false"
+      EUREKA_INSTANCE_HOSTNAME: rental-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
     networks:
       - app-network
 

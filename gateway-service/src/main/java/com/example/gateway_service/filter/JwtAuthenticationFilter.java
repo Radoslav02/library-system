@@ -28,11 +28,15 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         String path = exchange.getRequest().getPath().toString();
         System.out.println("PATH: " + path);
 
-        // Skip public paths
-        if (path.startsWith("/auth/") ||
-                path.startsWith("/auth-service/auth/") ||
-                path.startsWith("/user-service/auth/") || path.startsWith("/book-service/books/") ||
-                path.startsWith("/user-service/user/") || path.startsWith("/rental-service/rentals/")) {
+        boolean isPublic =
+        path.equals("/auth") || path.startsWith("/auth/") ||
+        path.startsWith("/user-service/auth") ||
+        path.startsWith("/book-service/books") ||
+        path.startsWith("/user-service/user") ||
+        path.startsWith("/rental-service/rentals") ||
+        path.startsWith("/auth-service/auth");
+
+    if (isPublic) {
             System.out.println("✅ Skipping JWT filter for public route: " + path);
             return chain.filter(exchange);
         }

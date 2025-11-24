@@ -11,6 +11,8 @@ public class ApiGatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
+                .route("auth-clean", r -> r.path("/auth/**")
+                        .uri("lb://user-service"))
                 .route("user-service", r -> r.path("/user-service/**")
                         .filters(f -> f.rewritePath("/user-service/(?<segment>.*)", "/${segment}"))
                         .uri("lb://user-service"))

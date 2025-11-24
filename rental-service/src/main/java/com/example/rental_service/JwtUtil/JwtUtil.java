@@ -23,6 +23,25 @@ public class JwtUtil {
                 .getSubject();
     }
 
+    public String extractRole(String token) {
+        return (String) Jwts.parserBuilder()
+                .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
+                .build()
+                .parseClaimsJws(token)
+                .getBody().get("role");
+    }
+
+    public Long extractUserId(String token) {
+        Object v = Jwts.parserBuilder()
+                .setSigningKey(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
+                .build()
+                .parseClaimsJws(token)
+                .getBody().get("uid");
+        if (v instanceof Integer i) return i.longValue();
+        if (v instanceof Long l) return l;
+        return null;
+    }
+
     public boolean validateToken(String token) {
         try {
             System.out.println("Validating token in rental-service");

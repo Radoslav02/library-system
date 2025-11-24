@@ -13,7 +13,7 @@ public class SecurityConfig {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
-                        .pathMatchers("/auth/**", "/auth-service/**", "/user-service/auth/**", "/user-service/**", "/book-service/books/**", "/user/**", "/rental-service/**","/books/**").permitAll()
+            .pathMatchers("/auth/**", "/auth-service/**", "/user-service/auth/**", "/user-service/**", "/book-service/books/**", "/user/**", "/rental-service/**","/books/**").permitAll()
                         .anyExchange().authenticated()
                 )
                 .build();

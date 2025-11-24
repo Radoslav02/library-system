@@ -21,4 +21,17 @@ public class UserController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return user.getUsername();
     }
+
+    @GetMapping("/{id}/role")
+    public String getRoleById(@PathVariable Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return user.getRole();
+    }
+
+    @GetMapping("/{id}/info")
+    public User getUserInfo(@PathVariable Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
 }

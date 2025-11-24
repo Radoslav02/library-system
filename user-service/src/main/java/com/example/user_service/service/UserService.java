@@ -26,6 +26,12 @@ public class UserService {
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setEmail(request.getEmail());
+        if (request.getRole() == null || request.getRole().isBlank()) {
+            user.setRole("USER");
+        } else {
+            user.setRole(request.getRole().toUpperCase());
+        }
         repo.save(user);
     }
 

@@ -21,8 +21,18 @@ public class BookController {
     }
 
     @PostMapping("/addBook")
-    public Book addBook(@RequestBody BookRequest request) {
+    public Book addBook(@jakarta.validation.Valid @RequestBody BookRequest request) {
         return bookService.addBook(request);
+    }
+
+    @GetMapping("/{id}/available")
+    public Boolean isAvailable(@PathVariable Long id) {
+        return bookService.isAvailable(id);
+    }
+
+    @PostMapping("/{id}/availability")
+    public void setAvailability(@PathVariable Long id, @RequestParam boolean available) {
+        bookService.setAvailability(id, available);
     }
 
     @GetMapping("/{id}")

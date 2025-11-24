@@ -20,4 +20,6 @@ public class Rental {
     private Long userId;
     private Long bookId;
     private LocalDate rentalDate;
+    private LocalDate dueDate;
+    private Boolean returned = false;
 }
